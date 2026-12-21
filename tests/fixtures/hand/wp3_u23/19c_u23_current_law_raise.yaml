@@ -1,0 +1,116 @@
+# WP3-style hand-calculated fixture (U23). Generated once by the fixture author; do not edit
+# values by hand. Fictional securities and fictional prices. Dates are real 2024 NYSE sessions.
+# Schema: tests/fixtures/hand/wp3/SCHEMA.md (section 5 and 9.3 rejection form).
+#
+# SUPERSEDED-LAW HISTORICAL MARKER (flipped by the engine fixer under controller decision D123(c),
+# the mirror of file 19's ratification; the fixture author's 19c pinned the raise until then).
+#
+# Under the law recorded by D77 and implemented as the load-time check of specs/wp3_design.md 11.4,
+# this file pinned the REJECTION of file 19's inputs:
+#   U23_CORPORATE_ACTION_IN_FLAT_SEGMENT, rejected before any event, window [2024-02-05, 2024-02-07].
+# D123 ratified file 19's derived answer for exactly these inputs (a zero position makes the events
+# recorded and economically inert) and 19c is now the record that the raise must be ABSENT: its
+# `expected.outcome` is `ok`, no rejection is asserted anywhere in it, and the old rejection block is
+# kept under `superseded_law` with `asserted: false` as history, never as an expectation.
+#
+# The `inputs` are BYTE-IDENTICAL to file 19's (asserted by verify_oracle.py, which also re-derives
+# 19c's ok run independently), so file 19's `expected` block IS the expectation for these inputs and
+# is not duplicated here.
+#
+# TRIGGER SCOPE of the superseded raise (specs/wp3_design.md 11.4, "whether or not the asset is
+# held"): every flat segment of the plan, window = [the segment's execution session, the execution
+# session of the next segment] inclusive.
+#   flat segment 2: execution session 2024-02-05 -> next segment's execution session 2024-02-07.
+#   IN the window (then rejected): the SEC_B split effective 2024-02-06 and the SEC_A dividend ex
+#   2024-02-06.
+#   OUTSIDE the window (never a violation): the SEC_A dividend ex 2024-02-01, at the session start
+#   of the FIRST execution session, before any segment exists (C27 rule 6 / U19).
+schema_version: 1
+scenario: "19c_u23_current_law_raise"
+conventions_version: "1.3-DRAFT"
+u23_status: "SUPERSEDED_BY_D123"
+mirror_of: "19_u23_flat_segment_corporate_actions"
+superseded_by: "19_u23_flat_segment_corporate_actions"
+description: "SUPERSEDED-LAW HISTORICAL MARKER (D123(c)). This file was created as the mirror of 19_u23_flat_segment_corporate_actions: the same inputs, rejected under D77's conservative reading of U23 with U23_CORPORATE_ACTION_IN_FLAT_SEGMENT before any event. Controller decision D123 ratified file 19's derived answer for these inputs (zero-position corporate actions inside a flat window are RECORDED, never skipped, and economically inert; the split still reports its mark rebase; the dividend on 2024-02-01 before the first execution belongs to no segment). The engine fixer therefore flipped this file to pin the RAISE'S ABSENCE under the new law: outcome `ok`, no asserted rejection, the superseded block kept as history. The inputs are byte-identical to file 19's, whose `expected` block is the authoritative expectation for them."
+guide_refs: ["G p.7", "G p.8", "G p.9"]
+conventions_used: ["C01", "C24", "C25", "C26", "C27"]
+inputs:
+  currency: "USD"
+  starting_cash: 1000
+  cost_rate: {fee: 0.0005, half_spread: 0.0002, slippage: 0.0003, total: 0.001}
+  borrow_rate_daily: 0
+  borrow_data_provenance: "FIXTURE_DECLARED_HISTORICAL_BORROW_FEED_V1"
+  cash_rate_daily: 0
+  assets:
+    - {id: "SEC_A", price_basis: "raw"}
+    - {id: "SEC_B", price_basis: "raw"}
+  sessions:
+    - date: "2024-01-31"
+      quotes:
+        SEC_A: {open: 100, close: 100}
+        SEC_B: {open: 50, close: 50}
+    - date: "2024-02-01"
+      quotes:
+        SEC_A: {open: 100, close: 110}
+        SEC_B: {open: 50, close: 45}
+    - date: "2024-02-02"
+      quotes:
+        SEC_A: {open: 112, close: 120}
+        SEC_B: {open: 46, close: 48}
+    - date: "2024-02-05"
+      quotes:
+        SEC_A: {open: 125, close: 130}
+        SEC_B: {open: 40, close: 42}
+    - date: "2024-02-06"
+      quotes:
+        SEC_A: {open: 128, close: 120}
+        SEC_B: {open: 22, close: 21}
+    - date: "2024-02-07"
+      quotes:
+        SEC_A: {open: 125, close: 126}
+        SEC_B: {open: 20, close: 24}
+    - date: "2024-02-08"
+      quotes:
+        SEC_A: {open: 130, close: 130}
+        SEC_B: {open: 25, close: 25}
+  dividends:
+    - {asset: "SEC_A", ex_date: "2024-02-01", amount_per_share: 2}
+    - {asset: "SEC_A", ex_date: "2024-02-06", amount_per_share: 3}
+  splits:
+    - {asset: "SEC_B", effective_date: "2024-02-06", ratio_new_shares_per_old: 2}
+  terminal_events: []
+  targets:
+    - decision_date: "2024-01-31"
+      segment: "FUNDED_RESEARCH_PORTFOLIO"
+      weights: {SEC_A: 0.5, SEC_B: -0.5}
+    - decision_date: "2024-02-02"
+      segment: "FLAT_UNAVAILABLE"
+      weights: {SEC_A: 0, SEC_B: 0}
+    - decision_date: "2024-02-06"
+      segment: "FUNDED_RESEARCH_PORTFOLIO"
+      weights: {SEC_A: 0.5, SEC_B: -0.5}
+  fill_overrides: []
+expected:
+  tolerance_abs: 0.0000000001
+  outcome: "ok"
+  raise_absent: true
+  expectation_reference: "19_u23_flat_segment_corporate_actions.yaml"
+  expectation_note: "The ratified expectation for these byte-identical inputs is file 19's `expected` block (D123): an `ok` run with three recorded events, the zero-position ones economically inert and equal to the no-event twin's series, and the 2024-02-01 pre-execution dividend in no segment. This file asserts the ABSENCE of the raise it used to pin; a full second copy of the numbers would be a second place to drift, so verify_oracle.py re-derives the ok run for these inputs instead."
+  superseded_law:
+    asserted: false
+    note: "HISTORY, never an expectation (D123(c)): the D77 conservative reading this file pinned until D123 was ratified, implemented as the load-time check of specs/wp3_design.md 11.4. verify_oracle.py checks that this record matches the inputs; no engine run may be compared against it."
+    code: "U23_CORPORATE_ACTION_IN_FLAT_SEGMENT"
+    rejected_before_any_event: true
+    error_message_must_contain: ["U23"]
+    rejection_trigger:
+      kind: "u23_flat_window"
+      segment_id: 2
+      segment_tag: "FLAT_UNAVAILABLE"
+      window_open_session: "2024-02-05"
+      window_end_session: "2024-02-07"
+      trigger_events:
+        - {asset: "SEC_B", subtype: "split", date: "2024-02-06"}
+        - {asset: "SEC_A", subtype: "dividend", date: "2024-02-06"}
+      outside_window: ["SEC_A dividend 2024-02-01 (start of the first execution session, before any segment)"]
+      note: "Both trigger events are inside the D77 window [2024-02-05, 2024-02-07]; the run was rejected before any event, not even initial. Which of the two was reported first is not specified, so the historical block asserts only the U23 code family."
+  observed_under_superseded_law: "U23_CORPORATE_ACTION_IN_FLAT_SEGMENT at load, before any event, on the exact inputs above (file 19's `engine_expectation_now` recorded the same until D123)"
